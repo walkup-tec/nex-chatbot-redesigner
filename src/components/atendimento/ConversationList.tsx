@@ -168,7 +168,6 @@ function Tooltipless({ children }: { children: React.ReactNode }) {
 function ConversationRow({ c, selected, onSelect }: { c: Conversation; selected: boolean; onSelect: () => void }) {
   const last = lastMessage(c);
   const unread = c.unread > 0;
-  const tag = c.tags[0];
   return (
     <li>
       <button
@@ -189,7 +188,11 @@ function ConversationRow({ c, selected, onSelect }: { c: Conversation; selected:
             {last?.from === "out" ? "Você: " : ""}
             {previewText(last)}
           </p>
-          {tag && <TagChip tag={tag} className="mt-1.5" />}
+          {c.tags.length > 0 && (
+            <div className="mt-1.5 flex flex-wrap gap-1">
+              {c.tags.map((t) => <TagChip key={t} tag={t} />)}
+            </div>
+          )}
         </div>
         <div className="flex flex-col items-end gap-1.5">
           <span className={cn("tabular text-xs font-medium", unread ? "text-primary-soft" : "text-subtle")}>
