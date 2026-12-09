@@ -1,10 +1,10 @@
-import { Bot, Filter, Headset, Hourglass, Inbox, MessageCircleDashed, Moon, Pin, Plus, Search, SlidersHorizontal, Sun, type LucideIcon } from "lucide-react";
+import { Bot, Filter, Headset, Hourglass, Inbox, MessageCircleDashed, Moon, Pin, Plus, Search, SlidersHorizontal, Smartphone, Sun, UserRound, type LucideIcon } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Avatar, IconBtn, NexWordmark, TagChip } from "./bits";
+import { Avatar, IconBtn, MetaItem, NexWordmark, TagChip } from "./bits";
 import {
   AGENTS,
   CHANNELS,
@@ -167,6 +167,7 @@ function Tooltipless({ children }: { children: React.ReactNode }) {
 
 function ConversationRow({ c, selected, onSelect }: { c: Conversation; selected: boolean; onSelect: () => void }) {
   const last = lastMessage(c);
+  const channel = CHANNELS.find((ch) => ch.id === c.channel);
   const unread = c.unread > 0;
   return (
     <li>
@@ -188,6 +189,10 @@ function ConversationRow({ c, selected, onSelect }: { c: Conversation; selected:
             {last?.from === "out" ? "Você: " : ""}
             {previewText(last)}
           </p>
+          <div className="mt-1.5 flex min-w-0 items-center gap-3">
+            <MetaItem Icon={Smartphone} text={channel?.name ?? ""} accent />
+            <MetaItem Icon={UserRound} text={c.agent} />
+          </div>
           {c.tags.length > 0 && (
             <div className="mt-1.5 flex flex-wrap gap-1">
               {c.tags.map((t) => <TagChip key={t} tag={t} />)}

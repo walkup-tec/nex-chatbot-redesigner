@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { TAGS, initials, type TagKey } from "./data";
@@ -44,6 +45,16 @@ export function TagChip({ tag, className }: { tag: TagKey; className?: string })
   return (
     <span className={cn("inline-flex h-[22px] items-center rounded-full px-2 text-xs font-medium whitespace-nowrap", t.outline && "border bg-transparent", t.className, className)}>
       {t.label}
+    </span>
+  );
+}
+
+// Canal e responsável: ícone + nome, sem fundo de etiqueta (mesmo padrão do topo do chat).
+export function MetaItem({ Icon, text, accent }: { Icon: LucideIcon; text: string; accent?: boolean }) {
+  return (
+    <span className="inline-flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
+      <Icon className={cn("size-3.5 shrink-0 stroke-[1.75]", accent && "text-cyan")} />
+      <span className="truncate">{text}</span>
     </span>
   );
 }

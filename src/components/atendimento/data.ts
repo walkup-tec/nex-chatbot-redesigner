@@ -1,4 +1,4 @@
-export type TagKey = "ativo" | "alto" | "baixo" | "morno" | "lead" | "entrante" | "suporte" | "matriz" | "mms" | "sucesso";
+export type TagKey = "ativo" | "alto" | "baixo" | "morno" | "lead" | "entrante" | "suporte" | "sucesso";
 
 export type Tag = { label: string; className: string; outline?: boolean; derived?: boolean };
 
@@ -10,9 +10,8 @@ export const TAGS: Record<TagKey, Tag> = {
   lead: { label: "Lead adicionado", className: "bg-tag-lead-bg text-tag-lead" },
   entrante: { label: "Entrante", className: "bg-tag-entrante-bg text-tag-entrante" },
   suporte: { label: "Suporte", className: "bg-tag-suporte-bg text-tag-suporte" },
-  // Etiquetas derivadas de outros cadastros (canal, produto, etapa): mostradas na ficha, mas não editáveis nela.
-  matriz: { label: "NEX Matriz", className: "border-tag-entrante/45 text-tag-entrante", outline: true, derived: true },
-  mms: { label: "MMS Master", className: "border-tag-alto/45 text-tag-alto", outline: true, derived: true },
+  // Canal e responsável não são etiquetas: aparecem com ícone + nome, como no topo do chat.
+  // Sucesso é a etapa do Kanban: mostrada na ficha, mas não editável na seção de etiquetas.
   sucesso: { label: "Sucesso", className: "border-cyan/45 text-cyan", outline: true, derived: true },
 };
 export const TAG_KEYS = Object.keys(TAGS) as TagKey[];
@@ -278,7 +277,7 @@ export const INITIAL_CONVERSATIONS: Conversation[] = [
     agent: "Pedro Alves",
     pinned: true,
     unread: 0,
-    tags: ["matriz", "mms", "lead", "ativo", "sucesso"],
+    tags: ["lead", "ativo", "sucesso"],
     stage: "Sucesso",
     clientRegistered: true,
     contractSigned: true,

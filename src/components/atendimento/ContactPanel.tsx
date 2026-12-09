@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   BadgeCheck, Briefcase, Building2, CalendarClock, CalendarDays, Check, ChevronRight, CircleDollarSign, Copy, FolderOpen,
-  Info, KanbanSquare, Mail, MapPin, MessageCircle, NotebookPen, Package, Receipt, RefreshCw, FileText, Tags, UserRound,
+  Info, KanbanSquare, Mail, MapPin, MessageCircle, NotebookPen, Package, Receipt, RefreshCw, FileText, Smartphone, Tags, UserRound,
   UserRoundCheck, Video, X, type LucideIcon,
 } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { Avatar, IconBtn, TagChip } from "./bits";
+import { Avatar, IconBtn, MetaItem, TagChip } from "./bits";
 import { AGENTS, CHANNELS, EDITABLE_TAG_KEYS, STAGES, TAGS, type Conversation } from "./data";
 
 const PRODUCT_OPTIONS = ["Google Ads", "Meta Ads"];
@@ -50,6 +50,10 @@ export function ContactPanel({ c, onSave, onClose }: { c: Conversation; onSave: 
                 <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-subtle">Sem contrato</span>
               )}
             </div>
+          </div>
+          <div className="relative mt-3 flex min-w-0 items-center gap-3">
+            <MetaItem Icon={Smartphone} text={channel?.name ?? ""} accent />
+            <MetaItem Icon={UserRound} text={c.agent} />
           </div>
           <div className="relative mt-3 rounded-xl border border-success/25 bg-tag-ativo-bg/50 px-3 py-2">
             <div className="flex items-center justify-between gap-2">
@@ -133,7 +137,7 @@ export function ContactPanel({ c, onSave, onClose }: { c: Conversation; onSave: 
           <div className="flex flex-wrap gap-1.5">
             {form.tags.map((t) =>
               TAGS[t].derived ? (
-                <span key={t} title="Etiqueta automática: vem do canal, do produto ou do Kanban">
+                <span key={t} title="Etiqueta automática: vem da etapa do Kanban">
                   <TagChip tag={t} />
                 </span>
               ) : (
