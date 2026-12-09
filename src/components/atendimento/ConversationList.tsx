@@ -1,0 +1,226 @@
+import { Filter, Moon, Pin, Plus, Search, Sun } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { Avatar, IconBtn, NexWordmark, TagChip } from "./bits";
+import {
+  AGENTS,
+  CHANNELS,
+  EMPTY_FILTERS,
+  TAGS,
+  TAG_KEYS,
+  lastMessage,
+  previewText,
+  type Conversation,
+  type Filters,
+  type QueueTab,
+} from "./data";
+
+export type TabKey = QueueTab | "todas";
+const TABS: { key: TabKey; label: string }[] = [
+  { key: "atendimento", label: "Em atendimento" },
+  { key: "aguardando", label: "Aguardando" },
+  { key: "robo", label: "Robô" },
+  { key: "todas", label: "Todas" },
+];
+
+type Props = {
+  all: Conversation[];
+  items: Conversation[];
+  loading: boolean;
+  tab: TabKey;
+  onTab: (t: TabKey) => void;
+  query: string;
+  onQuery: (q: string) => void;
+  filters: Filters;
+  onFilters: (f: Filters) => void;
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+  onNew: () => void;
+  dark: boolean;
+  onToggleTheme: () => void;
+};
+
+export function ConversationList(p: Props) {
+  const count = (t: TabKey) => p.all.filter((c) => (t === "todas" ? true : c.tab === t && !c.finished)).length;
+  const activeFilters = Object.values(p.filters).filter((v) => v !== "all").length;
+
+  return (
+    <div className="flex h-full min-h-0 flex-col bg-surface">
+      <div className="flex h-14 shrink-0 items-center justify-between border-b px-4">
+        <div className="flex items-baseline gap-3">
+          <NexWordmark />
+          <h1 className="text-[20px] leading-7 font-[650]">Atendimento</h1>
+        </div>
+        <IconBtn label={p.dark ? "Usar modo claro" : "Usar modo escuro"} onClick={p.onToggleTheme}>
+          {p.dark ? <Sun /> : <Moon />}
+        </IconBtn>
+      </div>
+
+      <div className="space-y-3 px-4 pt-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold">Conversas</h2>
+          <div className="flex items-center gap-1">
+            <IconBtn label="Nova conversa" onClick={p.onNew}>
+              <Plus />
+            </IconBtn>
+            <Popover>
+              <Tooltipless>
+                <PopoverTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label="Filtrar conversas"
+                    title="Filtrar conversas"
+                    className={cn(
+                      "relative inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground",
+                      activeFilters > 0 && "bg-accent text-primary-soft",
+                    )}
+                  >
+                    <Filter className="size-[17px] stroke-[1.75]" />
+                    {activeFilters > 0 && (
+                      <span className="tabular absolute -top-0.5 -right-0.5 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
+                        {activeFilters}
+                      </span>
+                    )}
+                  </button>
+                </PopoverTrigger>
+              </Tooltipless>
+              <PopoverContent align="end" className="w-72 space-y-3 rounded-xl bg-elevated">
+                <FilterSelect label="Canal" value={p.filters.channel} onChange={(v) => p.onFilters({ ...p.filters, channel: v as Filters["channel"] })} options={CHANNELS.map((c) => ({ value: c.id, label: `${c.name} · ${c.type}` }))} />
+                <FilterSelect label="Responsável" value={p.filters.agent} onChange={(v) => p.onFilters({ ...p.filters, agent: v })} options={[...AGENTS, "Robô NEX"].map((a) => ({ value: a, label: a }))} />
+                <FilterSelect label="Etiqueta" value={p.filters.tag} onChange={(v) => p.onFilters({ ...p.filters, tag: v as Filters["tag"] })} options={TAG_KEYS.map((t) => ({ value: t, label: TAGS[t].label }))} />
+                <Button variant="ghost" size="sm" className="w-full" onClick={() => p.onFilters(EMPTY_FILTERS)}>
+                  Limpar filtros
+                </Button>
+              </PopoverContent>
+            </Popover>
+          </div>
+        </div>
+        <label className="relative block">
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-subtle" />
+          <input
+            value={p.query}
+            onChange={(e) => p.onQuery(e.target.value)}
+            placeholder="Buscar por nome ou WhatsApp"
+            aria-label="Buscar por nome ou WhatsApp"
+            className="h-9 w-full rounded-lg border bg-background pr-3 pl-9 text-sm placeholder:text-subtle"
+          />
+        </label>
+      </div>
+
+      <div role="tablist" aria-label="Filas" className="mt-2 flex gap-4 overflow-x-auto border-b px-4">
+        {TABS.map((t) => (
+          <button
+            key={t.key}
+            role="tab"
+            aria-selected={p.tab === t.key}
+            onClick={() => p.onTab(t.key)}
+            className={cn(
+              "-mb-px flex shrink-0 items-center gap-1.5 border-b-2 py-2.5 text-[13px] font-medium transition-colors",
+              p.tab === t.key ? "border-primary text-foreground" : "border-transparent text-subtle hover:text-foreground",
+            )}
+          >
+            {t.label}
+            <span className="tabular rounded-full bg-muted px-1.5 text-xs text-muted-foreground">{count(t.key)}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="min-h-0 flex-1 overflow-y-auto py-1">
+        {p.loading ? (
+          Array.from({ length: 6 }, (_, i) => (
+            <div key={i} className="flex gap-3 px-4 py-3">
+              <Skeleton className="size-9 rounded-full" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-3.5 w-2/3" />
+                <Skeleton className="h-3 w-full" />
+              </div>
+            </div>
+          ))
+        ) : p.items.length === 0 ? (
+          <div className="flex flex-col items-center gap-3 px-6 py-12 text-center">
+            <p className="text-sm text-muted-foreground">Nenhuma conversa encontrada</p>
+            <Button variant="outline" size="sm" onClick={() => { p.onFilters(EMPTY_FILTERS); p.onQuery(""); }}>
+              Limpar filtros
+            </Button>
+          </div>
+        ) : (
+          <ul>
+            {p.items.map((c) => (
+              <ConversationRow key={c.id} c={c} selected={c.id === p.selectedId} onSelect={() => p.onSelect(c.id)} />
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Tooltipless({ children }: { children: React.ReactNode }) {
+  return <>{children}</>;
+}
+
+function ConversationRow({ c, selected, onSelect }: { c: Conversation; selected: boolean; onSelect: () => void }) {
+  const last = lastMessage(c);
+  const unread = c.unread > 0;
+  const tag = c.tags[0];
+  return (
+    <li>
+      <button
+        onClick={onSelect}
+        aria-current={selected ? "true" : undefined}
+        className={cn(
+          "relative grid w-full grid-cols-[auto_minmax(0,1fr)_auto] gap-3 px-4 py-2.5 text-left transition-colors hover:bg-muted/60",
+          selected && "bg-selected hover:bg-selected",
+        )}
+      >
+        {selected && <span className="absolute inset-y-2 left-0 w-[3px] rounded-r bg-primary" />}
+        <Avatar name={c.name} />
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5">
+            <span className={cn("truncate text-sm", unread ? "font-[650]" : "font-medium")}>{c.name}</span>
+            {c.pinned && <Pin aria-label="Fixada" className="size-3.5 shrink-0 rotate-45 stroke-[1.75] text-subtle" />}
+          </div>
+          <p className={cn("truncate text-[13px] leading-[18px]", unread ? "font-medium text-foreground" : "text-muted-foreground")}>
+            {last?.from === "out" ? "Você: " : ""}
+            {previewText(last)}
+          </p>
+          {tag && <TagChip tag={tag} className="mt-1.5" />}
+        </div>
+        <div className="flex flex-col items-end gap-1.5">
+          <span className={cn("tabular text-xs font-medium", unread ? "text-primary-soft" : "text-subtle")}>
+            {last?.day === "Ontem" ? "Ontem" : last?.time}
+          </span>
+          {unread && (
+            <span aria-label={`${c.unread} não lidas`} className="tabular flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[11px] font-semibold text-primary-foreground">
+              {c.unread}
+            </span>
+          )}
+        </div>
+      </button>
+    </li>
+  );
+}
+
+function FilterSelect({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[] }) {
+  return (
+    <div className="space-y-1">
+      <span className="text-xs font-medium text-muted-foreground">{label}</span>
+      <Select value={value} onValueChange={onChange}>
+        <SelectTrigger aria-label={label} className="h-9 w-full">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">Todos</SelectItem>
+          {options.map((o) => (
+            <SelectItem key={o.value} value={o.value}>
+              {o.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
