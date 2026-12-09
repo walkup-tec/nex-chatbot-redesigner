@@ -18,11 +18,7 @@ const splitProducts = (s: string) => s.split(",").map((x) => x.trim()).filter(Bo
 export function ContactPanel({ c, onSave, onClose }: { c: Conversation; onSave: (c: Conversation) => void; onClose: () => void }) {
   const [form, setForm] = useState(c);
   const [meeting, setMeeting] = useState(true);
-  const [tagsOpen, setTagsOpen] = useState(false);
-  useEffect(() => {
-    setForm(c);
-    setTagsOpen(false);
-  }, [c]);
+  useEffect(() => setForm(c), [c]);
   const dirty = JSON.stringify(form) !== JSON.stringify(c);
   const set = <K extends keyof Conversation>(k: K, v: Conversation[K]) => setForm((f) => ({ ...f, [k]: v }));
   const channel = CHANNELS.find((ch) => ch.id === c.channel);
@@ -55,21 +51,6 @@ export function ContactPanel({ c, onSave, onClose }: { c: Conversation; onSave: 
               )}
             </div>
           </div>
-          {form.tags.length > 0 && (
-            <div className="relative mt-3 flex flex-wrap items-center gap-1.5">
-              {(tagsOpen ? form.tags : form.tags.slice(0, 3)).map((t) => <TagChip key={t} tag={t} />)}
-              {!tagsOpen && form.tags.length > 3 && (
-                <button
-                  type="button"
-                  onClick={() => setTagsOpen(true)}
-                  aria-label={`Mostrar mais ${form.tags.length - 3} etiquetas`}
-                  className="inline-flex h-[22px] items-center rounded-full border border-dashed px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                >
-                  +{form.tags.length - 3}
-                </button>
-              )}
-            </div>
-          )}
           <div className="relative mt-3 rounded-xl border border-success/25 bg-tag-ativo-bg/50 px-3 py-2">
             <div className="flex items-center justify-between gap-2">
               <span className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-subtle uppercase">
@@ -150,14 +131,22 @@ export function ContactPanel({ c, onSave, onClose }: { c: Conversation; onSave: 
         {/* Etiquetas */}
         <Card title="Etiquetas" Icon={Tags}>
           <div className="flex flex-wrap gap-1.5">
-            {EDITABLE_TAG_KEYS.map((t) => {
-              const on = form.tags.includes(t);
-              return (
-                <button key={t} aria-pressed={on} onClick={() => set("tags", on ? form.tags.filter((x) => x !== t) : [...form.tags, t])} className={cn("rounded-full transition-opacity", !on && "opacity-40 hover:opacity-80")}>
+            {form.tags.map((t) =>
+              TAGS[t].derived ? (
+                <span key={t} title="Etiqueta automática: vem do canal, do produto ou do Kanban">
+                  <TagChip tag={t} />
+                </span>
+              ) : (
+                <button key={t} aria-pressed onClick={() => set("tags", form.tags.filter((x) => x !== t))} className="rounded-full transition-opacity hover:opacity-70">
                   <TagChip tag={t} />
                 </button>
-              );
-            })}
+              ),
+            )}
+            {EDITABLE_TAG_KEYS.filter((t) => !form.tags.includes(t)).map((t) => (
+              <button key={t} aria-pressed={false} onClick={() => set("tags", [...form.tags, t])} className="rounded-full opacity-40 transition-opacity hover:opacity-80">
+                <TagChip tag={t} />
+              </button>
+            ))}
           </div>
           <p className="sr-only">{form.tags.map((t) => TAGS[t].label).join(", ")}</p>
         </Card>
