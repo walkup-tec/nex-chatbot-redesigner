@@ -138,7 +138,7 @@ export const INITIAL_CONVERSATIONS: Conversation[] = [
     socio: "Marina Lopes",
     endereco: "Av. Sete de Setembro, 2450, sala 804 – Batel, Curitiba/PR, 80230-010",
     city: "Curitiba/PR",
-    externalId: "wa_5541998124470",
+    externalId: "9889a563-1274-4d91-80c9-f8de7cd2b29d",
     messages: [
       ...olderHistory(),
       m({ from: "in", kind: "text", text: "Oi Júlia, bom dia! Conversei com meu marido.", day: "Hoje", time: "09:12" }),
@@ -169,7 +169,7 @@ export const INITIAL_CONVERSATIONS: Conversation[] = [
     contractSigned: true,
     products: "Parceria corban",
     value: "R$ 1.200.000,00",
-    externalId: "wa_551134567788",
+    externalId: "7a1e66cc-cd68-4d4f-9611-2fa130caaf8a",
     messages: [
       m({ from: "in", kind: "text", text: "Os contratos de novembro já foram pagos?", day: "Hoje", time: "08:40" }),
       m({ from: "out", kind: "text", text: "Sim, a comissão caiu hoje cedo.", day: "Hoje", time: "08:52", status: "lida" }),
@@ -187,7 +187,7 @@ export const INITIAL_CONVERSATIONS: Conversation[] = [
     unread: 1,
     tags: ["morno"],
     stage: "Atendimento",
-    externalId: "waha_5521988771020",
+    externalId: "fbb2c0b3-d591-4e2b-8d3a-e106183f7b05",
     messages: [m({ from: "in", kind: "audio", duration: "0:27", day: "Hoje", time: "09:05" })],
   },
   {
@@ -202,7 +202,7 @@ export const INITIAL_CONVERSATIONS: Conversation[] = [
     unread: 3,
     tags: ["entrante"],
     stage: "Atendimento",
-    externalId: "wa_5531996543321",
+    externalId: "d9c7dd26-d92c-4bee-a37f-0c690d70e66a",
     messages: [
       m({ from: "in", kind: "text", text: "Olá, quero saber sobre consignado.", day: "Hoje", time: "08:58" }),
       m({ from: "in", kind: "text", text: "Sou aposentada do INSS.", day: "Hoje", time: "08:58" }),
@@ -221,7 +221,7 @@ export const INITIAL_CONVERSATIONS: Conversation[] = [
     unread: 0,
     tags: ["suporte"],
     stage: "Atendimento",
-    externalId: "waha_5547991208812",
+    externalId: "09dc6e0c-c48b-4aed-b69e-b2e26d0418d4",
     messages: [
       m({ from: "in", kind: "text", text: "O boleto não abriu aqui.", day: "Ontem", time: "17:20" }),
       m({ from: "out", kind: "text", text: "Vou gerar um novo e te envio.", day: "Ontem", time: "17:44", status: "entregue" }),
@@ -240,7 +240,7 @@ export const INITIAL_CONVERSATIONS: Conversation[] = [
     tags: ["baixo"],
     stage: "Atendimento",
     leadRegistered: false,
-    externalId: "wa_5551984321190",
+    externalId: "44439356-991f-479e-9a02-daa510f8186e",
     messages: [
       m({ from: "out", kind: "text", text: "Escolha uma opção: 1) Consignado 2) Imóvel 3) Falar com atendente", day: "Hoje", time: "07:30", status: "lida" }),
       m({ from: "in", kind: "text", text: "1", day: "Hoje", time: "07:31" }),
@@ -258,7 +258,7 @@ export const INITIAL_CONVERSATIONS: Conversation[] = [
     unread: 1,
     tags: ["lead"],
     stage: "Atendimento",
-    externalId: "waha_5562997014455",
+    externalId: "6df48c58-0dfe-4671-840d-360a9f78edbb",
     messages: [m({ from: "in", kind: "text", text: "Quero simular um empréstimo", day: "Hoje", time: "06:55" })],
   },
 ];

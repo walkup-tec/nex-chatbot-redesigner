@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   BadgeCheck, Briefcase, Building2, CalendarClock, CalendarDays, Check, ChevronRight, CircleDollarSign, Copy, FolderOpen,
-  Info, KanbanSquare, Mail, MapPin, MessageCircle, NotebookPen, Package, Receipt, RefreshCw, Tags, UserRound,
+  Info, KanbanSquare, Mail, MapPin, MessageCircle, NotebookPen, Package, Receipt, RefreshCw, FileText, Tags, UserRound,
   UserRoundCheck, Video, X, type LucideIcon,
 } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -51,10 +51,22 @@ export function ContactPanel({ c, onSave, onClose }: { c: Conversation; onSave: 
               )}
             </div>
           </div>
-          <button onClick={() => copy(c.externalId)} className="relative mt-3 flex w-full items-center gap-2 rounded-xl bg-muted px-3 py-2 text-left text-[11px] text-muted-foreground transition-colors hover:text-foreground">
-            <span className="tabular min-w-0 flex-1 truncate font-mono">{c.externalId}</span>
-            <Copy className="size-3.5 shrink-0" aria-label="Copiar ID" />
-          </button>
+          <div className="relative mt-3 rounded-xl border border-success/25 bg-tag-ativo-bg/50 px-3 py-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-subtle uppercase">
+                <FileText className="size-3" /> ID do contrato
+              </span>
+              <button
+                onClick={() => copy(c.externalId)}
+                aria-label="Copiar ID do contrato"
+                title="Copiar ID do contrato"
+                className="flex size-6 shrink-0 items-center justify-center rounded-lg border border-success/25 bg-background/60 text-success transition-colors hover:bg-background"
+              >
+                <Copy className="size-3.5" />
+              </button>
+            </div>
+            <p className="tabular mt-1 break-all font-mono text-[11px] leading-4 font-medium text-success">{c.externalId}</p>
+          </div>
         </div>
 
         {/* WhatsApp */}
