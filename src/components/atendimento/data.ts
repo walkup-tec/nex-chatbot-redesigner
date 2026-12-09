@@ -1,6 +1,8 @@
-export type TagKey = "ativo" | "alto" | "baixo" | "morno" | "lead" | "entrante" | "suporte";
+export type TagKey = "ativo" | "alto" | "baixo" | "morno" | "lead" | "entrante" | "suporte" | "matriz" | "mms" | "sucesso";
 
-export const TAGS: Record<TagKey, { label: string; className: string }> = {
+export type Tag = { label: string; className: string; outline?: boolean; derived?: boolean };
+
+export const TAGS: Record<TagKey, Tag> = {
   ativo: { label: "Cliente ativo", className: "bg-tag-ativo-bg text-tag-ativo" },
   alto: { label: "Alto potencial", className: "bg-tag-alto-bg text-tag-alto" },
   baixo: { label: "Baixo potencial", className: "bg-tag-baixo-bg text-tag-baixo" },
@@ -8,8 +10,13 @@ export const TAGS: Record<TagKey, { label: string; className: string }> = {
   lead: { label: "Lead adicionado", className: "bg-tag-lead-bg text-tag-lead" },
   entrante: { label: "Entrante", className: "bg-tag-entrante-bg text-tag-entrante" },
   suporte: { label: "Suporte", className: "bg-tag-suporte-bg text-tag-suporte" },
+  // Etiquetas derivadas de outros cadastros (canal, produto, etapa): mostradas na ficha, mas não editáveis nela.
+  matriz: { label: "NEX Matriz", className: "border-tag-entrante/45 text-tag-entrante", outline: true, derived: true },
+  mms: { label: "MMS Master", className: "border-tag-alto/45 text-tag-alto", outline: true, derived: true },
+  sucesso: { label: "Sucesso", className: "border-cyan/45 text-cyan", outline: true, derived: true },
 };
 export const TAG_KEYS = Object.keys(TAGS) as TagKey[];
+export const EDITABLE_TAG_KEYS = TAG_KEYS.filter((t) => !TAGS[t].derived);
 
 export const STAGES = ["Atendimento", "Proposta", "Sucesso", "Perdido"] as const;
 export type Stage = (typeof STAGES)[number];
@@ -260,6 +267,34 @@ export const INITIAL_CONVERSATIONS: Conversation[] = [
     stage: "Atendimento",
     externalId: "6df48c58-0dfe-4671-840d-360a9f78edbb",
     messages: [m({ from: "in", kind: "text", text: "Quero simular um empréstimo", day: "Hoje", time: "06:55" })],
+  },
+  {
+    ...base,
+    id: "c8",
+    name: "Edvan Pereira",
+    phone: "+55 21 98123-0545",
+    tab: "atendimento",
+    channel: "api",
+    agent: "Pedro Alves",
+    pinned: true,
+    unread: 0,
+    tags: ["matriz", "mms", "lead", "ativo", "sucesso"],
+    stage: "Sucesso",
+    clientRegistered: true,
+    contractSigned: true,
+    products: "Google Ads, Meta Ads",
+    value: "R$ 490,00",
+    note: "Contrato assinado. Reunir para acompanhamento mensal.",
+    email: "edvan.pereira@email.com",
+    razaoSocial: "Edvan Pereira dos Santos Ltda.",
+    socio: "Edvan Pereira dos Santos",
+    city: "Rio de Janeiro/RJ",
+    externalId: "9131568a-2155-4091-8e5a-3190570dce4f",
+    messages: [
+      m({ from: "in", kind: "text", text: "Bom dia! O contrato já está assinado por aqui.", day: "Hoje", time: "10:02" }),
+      m({ from: "out", kind: "text", text: "Bom dia, Edvan! Vi aqui que está tudo certo 😊", day: "Hoje", time: "10:14", status: "lida" }),
+      m({ from: "out", kind: "text", text: "Qualquer dúvida, é só chamar.", day: "Hoje", time: "10:14", status: "lida" }),
+    ],
   },
 ];
 

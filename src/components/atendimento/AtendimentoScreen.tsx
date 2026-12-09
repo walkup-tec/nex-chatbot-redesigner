@@ -28,7 +28,7 @@ const nowTime = () => new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", 
 
 export function AtendimentoScreen() {
   const [convs, setConvs] = useState(INITIAL_CONVERSATIONS);
-  const [selectedId, setSelectedId] = useState<string | null>("c1");
+  const [selectedId, setSelectedId] = useState<string | null>("c8");
   const [tab, setTab] = useState<TabKey>("atendimento");
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);

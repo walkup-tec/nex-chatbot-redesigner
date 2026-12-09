@@ -42,7 +42,7 @@ export function IconBtn({
 export function TagChip({ tag, className }: { tag: TagKey; className?: string }) {
   const t = TAGS[tag];
   return (
-    <span className={cn("inline-flex h-[22px] items-center rounded-full px-2 text-xs font-medium whitespace-nowrap", t.className, className)}>
+    <span className={cn("inline-flex h-[22px] items-center rounded-full px-2 text-xs font-medium whitespace-nowrap", t.outline && "border bg-transparent", t.className, className)}>
       {t.label}
     </span>
   );

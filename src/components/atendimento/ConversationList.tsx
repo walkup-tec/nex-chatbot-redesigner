@@ -10,7 +10,7 @@ import {
   CHANNELS,
   EMPTY_FILTERS,
   TAGS,
-  TAG_KEYS,
+  EDITABLE_TAG_KEYS,
   lastMessage,
   previewText,
   type Conversation,
@@ -92,7 +92,7 @@ export function ConversationList(p: Props) {
                 <p className="flex items-center gap-2 text-sm font-semibold"><Filter className="size-4 text-primary-soft" /> Filtros</p>
                 <FilterSelect label="Canal" value={p.filters.channel} onChange={(v) => p.onFilters({ ...p.filters, channel: v as Filters["channel"] })} options={CHANNELS.map((c) => ({ value: c.id, label: `${c.name} · ${c.type}` }))} />
                 <FilterSelect label="Responsável" value={p.filters.agent} onChange={(v) => p.onFilters({ ...p.filters, agent: v })} options={[...AGENTS, "Robô NEX"].map((a) => ({ value: a, label: a }))} />
-                <FilterSelect label="Etiqueta" value={p.filters.tag} onChange={(v) => p.onFilters({ ...p.filters, tag: v as Filters["tag"] })} options={TAG_KEYS.map((t) => ({ value: t, label: TAGS[t].label }))} />
+                <FilterSelect label="Etiqueta" value={p.filters.tag} onChange={(v) => p.onFilters({ ...p.filters, tag: v as Filters["tag"] })} options={EDITABLE_TAG_KEYS.map((t) => ({ value: t, label: TAGS[t].label }))} />
                 <Button variant="ghost" size="sm" className="w-full" onClick={() => p.onFilters(EMPTY_FILTERS)}>
                   Limpar filtros
                 </Button>
