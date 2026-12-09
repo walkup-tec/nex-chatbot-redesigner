@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Atendimento screen
+- All chat screen code lives in src/components/atendimento/; mock data in data.ts until the NEX backend is wired (contact fields are placeholders by design).
+- Theme: `.dark` class on <html>, default dark, saved in localStorage key `nex-theme`; colors only via tokens in src/styles.css.

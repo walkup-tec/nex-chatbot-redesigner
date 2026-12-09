@@ -62,6 +62,10 @@ export type Conversation = {
   contractSigned: boolean;
   note: string;
   email: string;
+  cnpj: string;
+  razaoSocial: string;
+  socio: string;
+  endereco: string;
   city: string;
   externalId: string;
   createdAt: string;
@@ -101,7 +105,11 @@ const base = {
   clientRegistered: false,
   contractSigned: false,
   note: "",
-  email: "",
+  email: "contato@empresa.com.br",
+  cnpj: "12.345.678/0001-90",
+  razaoSocial: "Empresa Exemplo Ltda.",
+  socio: "Nome do Sócio",
+  endereco: "Rua Exemplo, 100 – Centro, São Paulo/SP, 01000-000",
   city: "",
   createdAt: "02/12/2026",
   products: "",
@@ -118,13 +126,17 @@ export const INITIAL_CONVERSATIONS: Conversation[] = [
     channel: "api",
     agent: "Júlia Martins",
     pinned: true,
-    unread: 2,
+    unread: 0,
     tags: ["alto", "lead"],
     stage: "Proposta",
     products: "Crédito com garantia de imóvel",
     value: "R$ 280.000,00",
     note: "Prefere contato depois das 14h. Marido participa da decisão.",
     email: "marina.lopes@email.com",
+    cnpj: "34.567.890/0001-12",
+    razaoSocial: "Lopes Comércio de Alimentos Ltda.",
+    socio: "Marina Lopes",
+    endereco: "Av. Sete de Setembro, 2450, sala 804 – Batel, Curitiba/PR, 80230-010",
     city: "Curitiba/PR",
     externalId: "wa_5541998124470",
     messages: [
