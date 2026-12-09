@@ -4,15 +4,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Avatar, IconBtn, MetaItem, NexWordmark, TagChip } from "./bits";
+import { Avatar, FunnelMeter, IconBtn, MetaItem, NexWordmark, TagChip } from "./bits";
 import {
   AGENTS,
   CHANNELS,
   EMPTY_FILTERS,
   TAGS,
-  EDITABLE_TAG_KEYS,
+  TAG_KEYS,
   lastMessage,
-  previewText,
   type Conversation,
   type Filters,
   type QueueTab,
@@ -92,7 +91,7 @@ export function ConversationList(p: Props) {
                 <p className="flex items-center gap-2 text-sm font-semibold"><Filter className="size-4 text-primary-soft" /> Filtros</p>
                 <FilterSelect label="Canal" value={p.filters.channel} onChange={(v) => p.onFilters({ ...p.filters, channel: v as Filters["channel"] })} options={CHANNELS.map((c) => ({ value: c.id, label: `${c.name} · ${c.type}` }))} />
                 <FilterSelect label="Responsável" value={p.filters.agent} onChange={(v) => p.onFilters({ ...p.filters, agent: v })} options={[...AGENTS, "Robô NEX"].map((a) => ({ value: a, label: a }))} />
-                <FilterSelect label="Etiqueta" value={p.filters.tag} onChange={(v) => p.onFilters({ ...p.filters, tag: v as Filters["tag"] })} options={EDITABLE_TAG_KEYS.map((t) => ({ value: t, label: TAGS[t].label }))} />
+                <FilterSelect label="Etiqueta" value={p.filters.tag} onChange={(v) => p.onFilters({ ...p.filters, tag: v as Filters["tag"] })} options={TAG_KEYS.map((t) => ({ value: t, label: TAGS[t].label }))} />
                 <Button variant="ghost" size="sm" className="w-full" onClick={() => p.onFilters(EMPTY_FILTERS)}>
                   Limpar filtros
                 </Button>
@@ -185,10 +184,6 @@ function ConversationRow({ c, selected, onSelect }: { c: Conversation; selected:
             <span className={cn("truncate text-sm", unread ? "font-[650]" : "font-medium")}>{c.name}</span>
             {c.pinned && <Pin aria-label="Fixada" className="size-3.5 shrink-0 rotate-45 stroke-[1.75] text-subtle" />}
           </div>
-          <p className={cn("truncate text-[13px] leading-[18px]", unread ? "font-medium text-foreground" : "text-muted-foreground")}>
-            {last?.from === "out" ? "Você: " : ""}
-            {previewText(last)}
-          </p>
           <div className="mt-1.5 flex min-w-0 items-center gap-3">
             <MetaItem Icon={Smartphone} text={channel?.name ?? ""} accent />
             <MetaItem Icon={UserRound} text={c.agent} />
@@ -198,6 +193,9 @@ function ConversationRow({ c, selected, onSelect }: { c: Conversation; selected:
               {c.tags.map((t) => <TagChip key={t} tag={t} />)}
             </div>
           )}
+          <div className="mt-2 flex items-center gap-2 border-t border-border/60 pt-1.5">
+            <FunnelMeter stage={c.stage} />
+          </div>
         </div>
         <div className="flex flex-col items-end gap-1.5">
           <span className={cn("tabular text-xs font-medium", unread ? "text-primary-soft" : "text-subtle")}>

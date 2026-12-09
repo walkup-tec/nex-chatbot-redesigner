@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
+import { Funnel } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { TAGS, initials, type TagKey } from "./data";
+import { FUNNEL_STEPS, TAGS, funnelIndex, initials, type Stage, type TagKey } from "./data";
 
 export function IconBtn({
   label,
@@ -43,8 +44,26 @@ export function IconBtn({
 export function TagChip({ tag, className }: { tag: TagKey; className?: string }) {
   const t = TAGS[tag];
   return (
-    <span className={cn("inline-flex h-[22px] items-center rounded-full px-2 text-xs font-medium whitespace-nowrap", t.outline && "border bg-transparent", t.className, className)}>
+    <span className={cn("inline-flex h-[22px] items-center rounded-full px-2 text-xs font-medium whitespace-nowrap", t.className, className)}>
       {t.label}
+    </span>
+  );
+}
+
+// Etapa do funil: barra de progressão + nome. Não é etiqueta.
+export function FunnelMeter({ stage, className }: { stage: Stage; className?: string }) {
+  const idx = funnelIndex(stage);
+  const lost = stage === "Perdido";
+  const tone = lost ? "bg-destructive" : idx === 2 ? "bg-success" : idx === 1 ? "bg-primary-soft" : "bg-cyan";
+  return (
+    <span className={cn("inline-flex min-w-0 items-center gap-1.5", className)}>
+      <Funnel className="size-3.5 shrink-0 stroke-[1.75] text-subtle" />
+      <span aria-hidden className="flex items-center gap-[3px]">
+        {FUNNEL_STEPS.map((s, i) => (
+          <span key={s} className={cn("h-[3px] w-4 rounded-full", !lost && i <= idx ? tone : "bg-muted")} />
+        ))}
+      </span>
+      <span className={cn("truncate text-[11px] font-medium", lost ? "text-destructive" : "text-muted-foreground")}>{stage}</span>
     </span>
   );
 }

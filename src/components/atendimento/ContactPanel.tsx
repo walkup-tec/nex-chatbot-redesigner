@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   BadgeCheck, Briefcase, Building2, CalendarClock, CalendarDays, Check, ChevronRight, CircleDollarSign, Copy, FolderOpen,
-  Info, KanbanSquare, Mail, MapPin, MessageCircle, NotebookPen, Package, Receipt, RefreshCw, FileText, Smartphone, Tags, UserRound,
+  Info, Funnel, Mail, MapPin, MessageCircle, NotebookPen, Package, Receipt, RefreshCw, FileText, Smartphone, Tags, UserRound,
   UserRoundCheck, Video, X, type LucideIcon,
 } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -9,8 +9,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { Avatar, IconBtn, MetaItem, TagChip } from "./bits";
-import { AGENTS, CHANNELS, EDITABLE_TAG_KEYS, STAGES, TAGS, type Conversation } from "./data";
+import { Avatar, FunnelMeter, IconBtn, MetaItem, TagChip } from "./bits";
+import { AGENTS, CHANNELS, STAGES, TAGS, TAG_KEYS, type Conversation } from "./data";
 
 const PRODUCT_OPTIONS = ["Google Ads", "Meta Ads"];
 const splitProducts = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
@@ -124,29 +124,15 @@ export function ContactPanel({ c, onSave, onClose }: { c: Conversation; onSave: 
           </div>
         </Card>
 
-        {/* Kanban */}
-        <Card title="Kanban" Icon={KanbanSquare}>
-          <Select value={form.stage} onValueChange={(v) => set("stage", v as Conversation["stage"])}>
-            <SelectTrigger aria-label="Etapa do Kanban" className="h-9 w-full rounded-xl border-transparent bg-muted"><SelectValue /></SelectTrigger>
-            <SelectContent>{STAGES.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
-          </Select>
-        </Card>
-
         {/* Etiquetas */}
         <Card title="Etiquetas" Icon={Tags}>
           <div className="flex flex-wrap gap-1.5">
-            {form.tags.map((t) =>
-              TAGS[t].derived ? (
-                <span key={t} title="Etiqueta automática: vem da etapa do Kanban">
-                  <TagChip tag={t} />
-                </span>
-              ) : (
-                <button key={t} aria-pressed onClick={() => set("tags", form.tags.filter((x) => x !== t))} className="rounded-full transition-opacity hover:opacity-70">
-                  <TagChip tag={t} />
-                </button>
-              ),
-            )}
-            {EDITABLE_TAG_KEYS.filter((t) => !form.tags.includes(t)).map((t) => (
+            {form.tags.map((t) => (
+              <button key={t} aria-pressed onClick={() => set("tags", form.tags.filter((x) => x !== t))} className="rounded-full transition-opacity hover:opacity-70">
+                <TagChip tag={t} />
+              </button>
+            ))}
+            {TAG_KEYS.filter((t) => !form.tags.includes(t)).map((t) => (
               <button key={t} aria-pressed={false} onClick={() => set("tags", [...form.tags, t])} className="rounded-full opacity-40 transition-opacity hover:opacity-80">
                 <TagChip tag={t} />
               </button>
@@ -154,6 +140,17 @@ export function ContactPanel({ c, onSave, onClose }: { c: Conversation; onSave: 
           </div>
           <p className="sr-only">{form.tags.map((t) => TAGS[t].label).join(", ")}</p>
         </Card>
+
+        <SectionDivider Icon={Funnel} label="Funil de atendimento" />
+
+        {/* Funil de atendimento */}
+        <section className="space-y-2.5 rounded-2xl border bg-elevated p-3.5">
+          <FunnelMeter stage={form.stage} className="px-0.5" />
+          <Select value={form.stage} onValueChange={(v) => set("stage", v as Conversation["stage"])}>
+            <SelectTrigger aria-label="Etapa do funil" className="h-9 w-full rounded-xl border-transparent bg-muted"><SelectValue /></SelectTrigger>
+            <SelectContent>{STAGES.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
+          </Select>
+        </section>
 
         {/* Valor negociado */}
         <Card title="Valor negociado" Icon={CircleDollarSign}>
@@ -208,6 +205,19 @@ export function ContactPanel({ c, onSave, onClose }: { c: Conversation; onSave: 
 }
 
 const inputCls = "w-full rounded-xl border border-transparent bg-muted px-3 text-sm transition-colors placeholder:text-subtle focus:border-ring/40 focus:bg-background focus:outline-hidden";
+
+// Marca a fronteira entre o bloco de etiquetas e o bloco do funil.
+function SectionDivider({ Icon, label }: { Icon: LucideIcon; label: string }) {
+  return (
+    <div className="flex items-center gap-2 px-1 pt-1">
+      <span aria-hidden className="h-px flex-1 bg-border" />
+      <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.14em] text-subtle uppercase">
+        <Icon className="size-3.5 stroke-[1.75] text-cyan" /> {label}
+      </span>
+      <span aria-hidden className="h-px flex-1 bg-border" />
+    </div>
+  );
+}
 
 function Card({ title, Icon, aside, children }: { title: string; Icon: LucideIcon; aside?: React.ReactNode; children: React.ReactNode }) {
   return (

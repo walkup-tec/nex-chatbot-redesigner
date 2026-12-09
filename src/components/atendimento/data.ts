@@ -1,6 +1,6 @@
-export type TagKey = "ativo" | "alto" | "baixo" | "morno" | "lead" | "entrante" | "suporte" | "sucesso";
+export type TagKey = "ativo" | "alto" | "baixo" | "morno" | "lead" | "entrante" | "suporte";
 
-export type Tag = { label: string; className: string; outline?: boolean; derived?: boolean };
+export type Tag = { label: string; className: string };
 
 export const TAGS: Record<TagKey, Tag> = {
   ativo: { label: "Cliente ativo", className: "bg-tag-ativo-bg text-tag-ativo" },
@@ -10,15 +10,15 @@ export const TAGS: Record<TagKey, Tag> = {
   lead: { label: "Lead adicionado", className: "bg-tag-lead-bg text-tag-lead" },
   entrante: { label: "Entrante", className: "bg-tag-entrante-bg text-tag-entrante" },
   suporte: { label: "Suporte", className: "bg-tag-suporte-bg text-tag-suporte" },
-  // Canal e responsável não são etiquetas: aparecem com ícone + nome, como no topo do chat.
-  // Sucesso é a etapa do Kanban: mostrada na ficha, mas não editável na seção de etiquetas.
-  sucesso: { label: "Sucesso", className: "border-cyan/45 text-cyan", outline: true, derived: true },
 };
 export const TAG_KEYS = Object.keys(TAGS) as TagKey[];
-export const EDITABLE_TAG_KEYS = TAG_KEYS.filter((t) => !TAGS[t].derived);
 
 export const STAGES = ["Atendimento", "Proposta", "Sucesso", "Perdido"] as const;
 export type Stage = (typeof STAGES)[number];
+
+// Progressão do funil: "Perdido" é estado terminal, fora da sequência.
+export const FUNNEL_STEPS = ["Atendimento", "Proposta", "Sucesso"] as const;
+export const funnelIndex = (s: Stage) => FUNNEL_STEPS.indexOf(s as (typeof FUNNEL_STEPS)[number]);
 
 export const AGENTS = ["Júlia Martins", "Pedro Alves", "Camila Rocha", "Bruno Teixeira"];
 
@@ -277,7 +277,7 @@ export const INITIAL_CONVERSATIONS: Conversation[] = [
     agent: "Pedro Alves",
     pinned: true,
     unread: 0,
-    tags: ["lead", "ativo", "sucesso"],
+    tags: ["lead", "ativo"],
     stage: "Sucesso",
     clientRegistered: true,
     contractSigned: true,
