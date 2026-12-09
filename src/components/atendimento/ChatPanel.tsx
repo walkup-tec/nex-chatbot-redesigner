@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   AlertCircle, ArrowDown, ArrowLeft, Bot, Calendar, CalendarClock, Check, CheckCheck, Clock, ExternalLink, FileSignature,
   FileText, FormInput, Image as ImageIcon, MessageSquareQuote, Mic, MoreHorizontal, MoreVertical, PanelRight, Paperclip,
-  Pause, Pin, Play, Reply, Send, Sparkles, Wrench, X, Palette, ScrollText,
+  Pause, Pin, Play, Reply, SendHorizontal, Sparkles, Wrench, X, Palette, ScrollText, ArrowRightLeft, CircleCheck, Smartphone, UserRound,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -98,38 +98,39 @@ export function ChatPanel(p: Props) {
   const tool = (name: string) => toast(`${name}`, { description: "Disponível na versão conectada." });
 
   return (
-    <section aria-label={`Conversa com ${c.name}`} className="flex h-full min-h-0 min-w-0 flex-1 flex-col bg-background">
-      <header className="flex h-16 shrink-0 items-center gap-3 border-b bg-surface px-4">
+    <section aria-label={`Conversa com ${c.name}`} className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-surface md:rounded-2xl md:border md:shadow-soft">
+      <header className="flex h-16 shrink-0 items-center gap-3 border-b px-4">
         {p.onBack && (
           <Button variant="ghost" size="sm" onClick={p.onBack} className="-ml-2 gap-1 px-2">
             <ArrowLeft className="size-4" /> Voltar
           </Button>
         )}
-        <Avatar name={c.name} size={36} />
+        <span className="relative"><Avatar name={c.name} size={40} /><span className="absolute right-0 bottom-0 size-2.5 rounded-full bg-success ring-2 ring-surface" /></span>
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-base leading-6 font-[650]">{c.name}</h2>
-          <p className="truncate text-[13px] leading-[18px] text-muted-foreground">
-            {channel?.name} · Atendente: {c.agent}
-            {c.finished && " · Finalizada"}
+          <h2 className="truncate text-[15px] leading-6 font-[650] tracking-tight">{c.name}</h2>
+          <p className="flex min-w-0 items-center gap-3 text-[12px] leading-[18px] text-muted-foreground">
+            <span className="inline-flex min-w-0 items-center gap-1"><Smartphone className="size-3.5 shrink-0 stroke-[1.75] text-cyan" /><span className="truncate">{channel?.name}</span></span>
+            <span className="inline-flex min-w-0 items-center gap-1"><UserRound className="size-3.5 shrink-0 stroke-[1.75]" /><span className="truncate">{c.agent}</span></span>
+            {c.finished && <span className="inline-flex items-center gap-1 text-success"><CircleCheck className="size-3.5" /> Finalizada</span>}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1">
-          <Button variant="outline" size="sm" className="hidden md:inline-flex" onClick={p.onTransfer}>Transferir</Button>
-          <Button variant="outline" size="sm" className="hidden md:inline-flex" onClick={p.onFinish} disabled={c.finished}>Finalizar</Button>
+          <Button variant="ghost" size="sm" className="hidden gap-1.5 rounded-xl bg-muted md:inline-flex" onClick={p.onTransfer}><ArrowRightLeft className="size-4 stroke-[1.75]" /> Transferir</Button>
+          <Button size="sm" className="bg-brand hidden gap-1.5 rounded-xl text-primary-foreground shadow-soft hover:opacity-90 md:inline-flex" onClick={p.onFinish} disabled={c.finished}><CircleCheck className="size-4 stroke-[1.75]" /> Finalizar</Button>
           <DropdownMenu>
             <Tooltip>
               <TooltipTrigger asChild>
                 <DropdownMenuTrigger asChild>
-                  <button aria-label="Mais ações" className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground">
-                    <MoreVertical className="size-[17px] stroke-[1.75]" />
+                  <button aria-label="Mais ações" className="inline-flex size-8 items-center justify-center rounded-xl text-muted-foreground transition-all hover:bg-muted hover:text-foreground">
+                    <MoreVertical className="size-[18px] stroke-[1.5]" />
                   </button>
                 </DropdownMenuTrigger>
               </TooltipTrigger>
               <TooltipContent>Mais ações</TooltipContent>
             </Tooltip>
             <DropdownMenuContent align="end" className="w-56 rounded-xl bg-elevated">
-              <DropdownMenuItem className="md:hidden" onSelect={p.onTransfer}>Transferir</DropdownMenuItem>
-              <DropdownMenuItem className="md:hidden" disabled={c.finished} onSelect={p.onFinish}>Finalizar</DropdownMenuItem>
+              <DropdownMenuItem className="md:hidden" onSelect={p.onTransfer}><ArrowRightLeft /> Transferir</DropdownMenuItem>
+              <DropdownMenuItem className="md:hidden" disabled={c.finished} onSelect={p.onFinish}><CircleCheck /> Finalizar</DropdownMenuItem>
               <DropdownMenuSeparator className="md:hidden" />
               <DropdownMenuItem onSelect={() => toast.success("Retorno agendado para amanhã às 14:00")}><CalendarClock /> Agendar retorno</DropdownMenuItem>
               <DropdownMenuItem onSelect={() => toast.success("Convite de reunião enviado")}><Calendar /> Agendar reunião</DropdownMenuItem>
@@ -146,7 +147,7 @@ export function ChatPanel(p: Props) {
       </header>
 
       <div className="relative min-h-0 flex-1">
-        <div ref={scroller} onScroll={onScroll} className="h-full overflow-y-auto px-4 py-4 md:px-8" aria-live="polite">
+        <div ref={scroller} onScroll={onScroll} className="h-full overflow-y-auto bg-background/40 px-4 py-4 md:px-8" aria-live="polite">
           <div className="mx-auto flex max-w-[960px] flex-col">
             {hasOlder && (
               <div className="mb-3 flex justify-center">
@@ -162,10 +163,8 @@ export function ChatPanel(p: Props) {
               return (
                 <div key={msg.id}>
                   {newDay && (
-                    <div className="my-3 flex items-center gap-3">
-                      <span className="h-px flex-1 bg-border" />
-                      <span className="text-xs font-medium text-subtle">{msg.day}</span>
-                      <span className="h-px flex-1 bg-border" />
+                    <div className="my-4 flex justify-center">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border bg-surface px-3 py-1 text-[11px] font-medium text-subtle shadow-soft"><Calendar className="size-3" />{msg.day}</span>
                     </div>
                   )}
                   <Bubble msg={msg} grouped={grouped} onReply={() => { setReplyTo(msg); textarea.current?.focus(); }} onRetry={() => p.onRetry(msg.id)} />
@@ -177,16 +176,16 @@ export function ChatPanel(p: Props) {
         {!atBottom && (
           <button
             onClick={() => { const el = scroller.current; if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" }); }}
-            className="absolute bottom-4 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full border bg-elevated px-3 py-1.5 text-xs font-medium shadow-lg"
+            className="absolute bottom-4 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full border bg-elevated px-3.5 py-2 text-xs font-medium shadow-soft backdrop-blur-sm"
           >
             <ArrowDown className="size-3.5" /> Ir para as mensagens recentes
           </button>
         )}
       </div>
 
-      <footer className="shrink-0 border-t bg-surface px-3 py-3 md:px-4">
+      <footer className="shrink-0 px-3 pt-2 pb-3 md:px-4">
         {replyTo && (
-          <div className="mb-2 flex items-start gap-2 rounded-lg border-l-2 border-primary bg-muted px-3 py-2">
+          <div className="mb-2 flex items-start gap-2 rounded-xl border-l-2 border-primary bg-muted px-3 py-2">
             <div className="min-w-0 flex-1">
               <p className="text-xs font-medium text-primary-soft">Respondendo a {replyTo.from === "in" ? c.name : "você"}</p>
               <p className="truncate text-[13px] text-muted-foreground">{replyTo.text ?? "Mídia"}</p>
@@ -194,14 +193,14 @@ export function ChatPanel(p: Props) {
             <IconBtn label="Cancelar resposta" onClick={() => setReplyTo(null)} className="size-6"><X /></IconBtn>
           </div>
         )}
-        <div className="flex items-end gap-1 rounded-xl border bg-background p-1.5 focus-within:border-ring">
+        <div className="flex items-end gap-1 rounded-2xl border bg-background p-1.5 shadow-soft transition-colors focus-within:border-ring/50">
           <IconBtn label="Anexar" onClick={() => tool("Anexar arquivo")}><Paperclip /></IconBtn>
           <Popover>
             <Tooltip>
               <TooltipTrigger asChild>
                 <PopoverTrigger asChild>
-                  <button aria-label="Respostas rápidas" className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground">
-                    <MessageSquareQuote className="size-[17px] stroke-[1.75]" />
+                  <button aria-label="Respostas rápidas" className="inline-flex size-8 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-all hover:bg-muted hover:text-foreground">
+                    <MessageSquareQuote className="size-[18px] stroke-[1.5]" />
                   </button>
                 </PopoverTrigger>
               </TooltipTrigger>
@@ -221,8 +220,8 @@ export function ChatPanel(p: Props) {
             <Tooltip>
               <TooltipTrigger asChild>
                 <DropdownMenuTrigger asChild>
-                  <button aria-label="Ferramentas" className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground">
-                    <Wrench className="size-[17px] stroke-[1.75]" />
+                  <button aria-label="Ferramentas" className="inline-flex size-8 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-all hover:bg-muted hover:text-foreground">
+                    <Wrench className="size-[18px] stroke-[1.5]" />
                   </button>
                 </DropdownMenuTrigger>
               </TooltipTrigger>
@@ -248,8 +247,8 @@ export function ChatPanel(p: Props) {
             className="max-h-36 min-h-8 flex-1 resize-none bg-transparent px-2 py-1.5 text-sm leading-[21px] outline-hidden placeholder:text-subtle [field-sizing:content]"
           />
           <IconBtn label="Gravar áudio" onClick={() => tool("Gravar áudio")}><Mic /></IconBtn>
-          <Button onClick={send} disabled={!p.draft.trim()} className="h-8 gap-1.5 rounded-lg bg-primary px-3 text-primary-foreground hover:bg-primary-hover">
-            <Send className="size-4" /> <span className="hidden sm:inline">Enviar</span>
+          <Button onClick={send} disabled={!p.draft.trim()} aria-label="Enviar" className="bg-brand size-9 rounded-xl p-0 text-primary-foreground shadow-soft transition-all hover:opacity-90 active:scale-95">
+            <SendHorizontal className="size-[18px]" />
           </Button>
         </div>
       </footer>
@@ -270,7 +269,7 @@ function Bubble({ msg, grouped, onReply, onRetry }: { msg: Message; grouped: boo
   const st = msg.status ? STATUS[msg.status] : null;
   return (
     <div className={cn("group flex items-center gap-1", out ? "flex-row-reverse" : "", grouped ? "mt-1" : "mt-3")}>
-      <div className={cn("max-w-[min(560px,82%)] rounded-[10px] px-3 py-2.5 text-sm leading-[21px]", out ? "bg-bubble-out" : "border bg-bubble-in", msg.status === "falha" && "ring-1 ring-destructive/50")}>
+      <div className={cn("max-w-[min(560px,82%)] rounded-2xl px-3.5 py-2.5 text-sm leading-[21px] shadow-soft", out ? (grouped ? "bg-bubble-out" : "rounded-tr-md bg-bubble-out") : (grouped ? "border bg-bubble-in" : "rounded-tl-md border bg-bubble-in"), msg.status === "falha" && "ring-1 ring-destructive/50")}>
         {msg.replyTo && (
           <div className="mb-1.5 rounded-md border-l-2 border-primary-soft bg-background/50 px-2 py-1">
             <p className="text-xs font-medium text-primary-soft">{msg.replyTo.author}</p>
@@ -280,7 +279,7 @@ function Bubble({ msg, grouped, onReply, onRetry }: { msg: Message; grouped: boo
         {msg.kind === "text" && <p className="whitespace-pre-wrap break-words">{msg.text}</p>}
         {msg.kind === "image" && (
           <figure>
-            <div className="flex aspect-[4/3] w-60 items-center justify-center rounded-md bg-muted text-subtle">
+            <div className="flex aspect-[4/3] w-60 items-center justify-center rounded-xl bg-muted text-subtle">
               <ImageIcon className="size-8 stroke-[1.5]" aria-hidden />
             </div>
             {msg.text && <figcaption className="mt-1.5">{msg.text}</figcaption>}
@@ -323,7 +322,7 @@ function AudioPlayer({ duration }: { duration: string }) {
   const bars = [6, 12, 9, 16, 11, 7, 14, 18, 10, 6, 13, 9, 15, 8, 12, 6, 10, 14, 7, 11];
   return (
     <div className="flex w-60 items-center gap-2.5">
-      <button onClick={() => setPlaying((v) => !v)} aria-label={playing ? "Pausar áudio" : "Reproduzir áudio"} className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground hover:bg-primary-hover">
+      <button onClick={() => setPlaying((v) => !v)} aria-label={playing ? "Pausar áudio" : "Reproduzir áudio"} className="bg-brand inline-flex size-9 shrink-0 items-center justify-center rounded-full text-primary-foreground shadow-soft hover:opacity-90">
         {playing ? <Pause className="size-4" /> : <Play className="size-4" />}
       </button>
       <div className="flex h-6 flex-1 items-center gap-[2px]" aria-hidden>

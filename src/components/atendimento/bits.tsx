@@ -25,7 +25,7 @@ export function IconBtn({
           aria-label={label}
           onClick={onClick}
           className={cn(
-            "inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&_svg]:size-[17px] [&_svg]:stroke-[1.75]",
+            "inline-flex size-8 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-all duration-200 hover:bg-muted hover:text-foreground active:scale-95 [&_svg]:size-[18px] [&_svg]:stroke-[1.5]",
             active && "bg-accent text-primary-soft",
             className,
           )}
@@ -56,7 +56,7 @@ export function Avatar({ name, size = 36 }: { name: string; size?: number }) {
     <span
       aria-hidden
       style={{ width: size, height: size, fontSize: size * 0.36 }}
-      className={cn("inline-flex shrink-0 items-center justify-center rounded-full font-semibold", tone)}
+      className={cn("inline-flex shrink-0 items-center justify-center rounded-full font-semibold ring-2 ring-surface", tone)}
     >
       {initials(name)}
     </span>
@@ -65,5 +65,10 @@ export function Avatar({ name, size = 36 }: { name: string; size?: number }) {
 
 export function NexWordmark({ logoSrc }: { logoSrc?: string }) {
   if (logoSrc) return <img src={logoSrc} alt="NEX" className="h-5 w-auto" />;
-  return <span className="text-[18px] font-bold uppercase tracking-[0.08em] text-foreground">NEX</span>;
+  return (
+    <span className="inline-flex items-center gap-2">
+      <span className="bg-brand flex size-7 items-center justify-center rounded-lg text-[11px] font-bold text-primary-foreground shadow-soft">N</span>
+      <span className="text-[15px] font-bold uppercase tracking-[0.12em] text-foreground">NEX</span>
+    </span>
+  );
 }

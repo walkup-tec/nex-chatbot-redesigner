@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { MessagesSquare } from "lucide-react";
 import { ConversationList, type TabKey } from "./ConversationList";
 import { ChatPanel } from "./ChatPanel";
 import { ContactPanel } from "./ContactPanel";
@@ -85,9 +86,9 @@ export function AtendimentoScreen() {
 
   return (
     <TooltipProvider delayDuration={300}>
-      <div className="flex h-dvh overflow-hidden bg-background text-foreground">
+      <div className="flex h-dvh gap-2 overflow-hidden bg-background p-0 text-foreground md:p-2">
         {showList && (
-          <div className="h-full w-full shrink-0 border-r md:w-[320px]">
+          <div className="h-full w-full shrink-0 overflow-hidden md:w-[340px] md:rounded-2xl md:border md:shadow-soft">
             <ConversationList
               all={convs} items={items} loading={loading} tab={tab} onTab={setTab} query={query} onQuery={setQuery}
               filters={filters} onFilters={setFilters} selectedId={selectedId} onSelect={select}
@@ -112,8 +113,8 @@ export function AtendimentoScreen() {
             {...(isMobile ? { onBack: () => setMobileChat(false) } : {})}
           />
         )}
-        {!isMobile && !selected && <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground">Selecione uma conversa</div>}
-        {isWide && contactOpen && contact && <div className="h-full w-[320px] shrink-0 border-l">{contact}</div>}
+        {!isMobile && !selected && <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-2xl border bg-surface text-sm text-muted-foreground"><span className="flex size-14 items-center justify-center rounded-2xl bg-accent text-primary-soft"><MessagesSquare className="size-6 stroke-[1.5]" /></span>Selecione uma conversa</div>}
+        {isWide && contactOpen && contact && <div className="h-full w-[340px] shrink-0 overflow-hidden rounded-2xl border shadow-soft">{contact}</div>}
       </div>
 
       <Sheet open={!isWide && contactOpen} onOpenChange={setContactOpen}>
@@ -132,7 +133,7 @@ export function AtendimentoScreen() {
           </Select>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setTransferOpen(false)}>Cancelar</Button>
-            <Button className="bg-primary text-primary-foreground hover:bg-primary-hover" onClick={() => { if (selected) update(selected.id, (c) => ({ ...c, agent: transferTo })); setTransferOpen(false); toast.success(`Conversa transferida para ${transferTo}`); }}>Transferir</Button>
+            <Button className="bg-brand rounded-xl text-primary-foreground hover:opacity-90" onClick={() => { if (selected) update(selected.id, (c) => ({ ...c, agent: transferTo })); setTransferOpen(false); toast.success(`Conversa transferida para ${transferTo}`); }}>Transferir</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

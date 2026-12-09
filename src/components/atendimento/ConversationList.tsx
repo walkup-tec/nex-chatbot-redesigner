@@ -1,4 +1,4 @@
-import { Filter, Moon, Pin, Plus, Search, Sun } from "lucide-react";
+import { Bot, Filter, Headset, Hourglass, Inbox, MessageCircleDashed, Moon, Pin, Plus, Search, SlidersHorizontal, Sun, type LucideIcon } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -19,11 +19,11 @@ import {
 } from "./data";
 
 export type TabKey = QueueTab | "todas";
-const TABS: { key: TabKey; label: string }[] = [
-  { key: "atendimento", label: "Em atendimento" },
-  { key: "aguardando", label: "Aguardando" },
-  { key: "robo", label: "Robô" },
-  { key: "todas", label: "Todas" },
+const TABS: { key: TabKey; label: string; Icon: LucideIcon }[] = [
+  { key: "atendimento", label: "Atendendo", Icon: Headset },
+  { key: "aguardando", label: "Aguardando", Icon: Hourglass },
+  { key: "robo", label: "Robô", Icon: Bot },
+  { key: "todas", label: "Todas", Icon: Inbox },
 ];
 
 type Props = {
@@ -49,10 +49,11 @@ export function ConversationList(p: Props) {
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-surface">
-      <div className="flex h-14 shrink-0 items-center justify-between border-b px-4">
-        <div className="flex items-baseline gap-3">
+      <div className="flex h-16 shrink-0 items-center justify-between px-4">
+        <div className="flex items-center gap-3">
           <NexWordmark />
-          <h1 className="text-[20px] leading-7 font-[650]">Atendimento</h1>
+          <span className="h-4 w-px bg-border" />
+          <h1 className="text-[15px] font-[650] tracking-tight">Atendimento</h1>
         </div>
         <IconBtn label={p.dark ? "Usar modo claro" : "Usar modo escuro"} onClick={p.onToggleTheme}>
           {p.dark ? <Sun /> : <Moon />}
@@ -61,7 +62,7 @@ export function ConversationList(p: Props) {
 
       <div className="space-y-3 px-4 pt-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold">Conversas</h2>
+          <h2 className="text-[13px] font-semibold text-muted-foreground">Conversas</h2>
           <div className="flex items-center gap-1">
             <IconBtn label="Nova conversa" onClick={p.onNew}>
               <Plus />
@@ -74,11 +75,11 @@ export function ConversationList(p: Props) {
                     aria-label="Filtrar conversas"
                     title="Filtrar conversas"
                     className={cn(
-                      "relative inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground",
+                      "relative inline-flex size-8 items-center justify-center rounded-xl text-muted-foreground transition-all hover:bg-muted hover:text-foreground",
                       activeFilters > 0 && "bg-accent text-primary-soft",
                     )}
                   >
-                    <Filter className="size-[17px] stroke-[1.75]" />
+                    <SlidersHorizontal className="size-[18px] stroke-[1.5]" />
                     {activeFilters > 0 && (
                       <span className="tabular absolute -top-0.5 -right-0.5 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
                         {activeFilters}
@@ -87,7 +88,8 @@ export function ConversationList(p: Props) {
                   </button>
                 </PopoverTrigger>
               </Tooltipless>
-              <PopoverContent align="end" className="w-72 space-y-3 rounded-xl bg-elevated">
+              <PopoverContent align="end" className="w-72 space-y-3 rounded-2xl border bg-elevated shadow-soft">
+                <p className="flex items-center gap-2 text-sm font-semibold"><Filter className="size-4 text-primary-soft" /> Filtros</p>
                 <FilterSelect label="Canal" value={p.filters.channel} onChange={(v) => p.onFilters({ ...p.filters, channel: v as Filters["channel"] })} options={CHANNELS.map((c) => ({ value: c.id, label: `${c.name} · ${c.type}` }))} />
                 <FilterSelect label="Responsável" value={p.filters.agent} onChange={(v) => p.onFilters({ ...p.filters, agent: v })} options={[...AGENTS, "Robô NEX"].map((a) => ({ value: a, label: a }))} />
                 <FilterSelect label="Etiqueta" value={p.filters.tag} onChange={(v) => p.onFilters({ ...p.filters, tag: v as Filters["tag"] })} options={TAG_KEYS.map((t) => ({ value: t, label: TAGS[t].label }))} />
@@ -105,12 +107,12 @@ export function ConversationList(p: Props) {
             onChange={(e) => p.onQuery(e.target.value)}
             placeholder="Buscar por nome ou WhatsApp"
             aria-label="Buscar por nome ou WhatsApp"
-            className="h-9 w-full rounded-lg border bg-background pr-3 pl-9 text-sm placeholder:text-subtle"
+            className="h-10 w-full rounded-xl border border-transparent bg-muted pr-3 pl-9 text-sm transition-colors placeholder:text-subtle focus:border-ring/40 focus:bg-background focus:outline-hidden"
           />
         </label>
       </div>
 
-      <div role="tablist" aria-label="Filas" className="mt-2 flex gap-4 overflow-x-auto border-b px-4">
+      <div role="tablist" aria-label="Filas" className="mx-4 mt-3 grid grid-cols-4 gap-1 rounded-xl bg-muted p-1">
         {TABS.map((t) => (
           <button
             key={t.key}
@@ -118,17 +120,17 @@ export function ConversationList(p: Props) {
             aria-selected={p.tab === t.key}
             onClick={() => p.onTab(t.key)}
             className={cn(
-              "-mb-px flex shrink-0 items-center gap-1.5 border-b-2 py-2.5 text-[13px] font-medium transition-colors",
-              p.tab === t.key ? "border-primary text-foreground" : "border-transparent text-subtle hover:text-foreground",
+              "flex min-w-0 flex-col items-center gap-0.5 rounded-lg py-1.5 text-[11px] font-medium transition-all duration-200",
+              p.tab === t.key ? "bg-surface text-foreground shadow-soft" : "text-subtle hover:text-foreground",
             )}
           >
-            {t.label}
-            <span className="tabular rounded-full bg-muted px-1.5 text-xs text-muted-foreground">{count(t.key)}</span>
+            <span className="flex items-center gap-1"><t.Icon className={cn("size-3.5 stroke-[1.75]", p.tab === t.key && "text-primary-soft")} /><span className="tabular text-[11px]">{count(t.key)}</span></span>
+            <span className="truncate">{t.label}</span>
           </button>
         ))}
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto py-1">
+      <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2">
         {p.loading ? (
           Array.from({ length: 6 }, (_, i) => (
             <div key={i} className="flex gap-3 px-4 py-3">
@@ -141,13 +143,14 @@ export function ConversationList(p: Props) {
           ))
         ) : p.items.length === 0 ? (
           <div className="flex flex-col items-center gap-3 px-6 py-12 text-center">
+            <span className="flex size-12 items-center justify-center rounded-2xl bg-muted text-subtle"><MessageCircleDashed className="size-6 stroke-[1.5]" /></span>
             <p className="text-sm text-muted-foreground">Nenhuma conversa encontrada</p>
             <Button variant="outline" size="sm" onClick={() => { p.onFilters(EMPTY_FILTERS); p.onQuery(""); }}>
               Limpar filtros
             </Button>
           </div>
         ) : (
-          <ul>
+          <ul className="space-y-0.5">
             {p.items.map((c) => (
               <ConversationRow key={c.id} c={c} selected={c.id === p.selectedId} onSelect={() => p.onSelect(c.id)} />
             ))}
@@ -172,12 +175,11 @@ function ConversationRow({ c, selected, onSelect }: { c: Conversation; selected:
         onClick={onSelect}
         aria-current={selected ? "true" : undefined}
         className={cn(
-          "relative grid w-full grid-cols-[auto_minmax(0,1fr)_auto] gap-3 px-4 py-2.5 text-left transition-colors hover:bg-muted/60",
+          "relative grid w-full grid-cols-[auto_minmax(0,1fr)_auto] gap-3 rounded-xl px-3 py-2.5 text-left transition-all duration-200 hover:bg-muted/70",
           selected && "bg-selected hover:bg-selected",
         )}
       >
-        {selected && <span className="absolute inset-y-2 left-0 w-[3px] rounded-r bg-primary" />}
-        <Avatar name={c.name} />
+        <span className="relative h-fit"><Avatar name={c.name} size={40} />{c.tab === "robo" && <span className="bg-brand absolute -right-0.5 -bottom-0.5 flex size-4 items-center justify-center rounded-full text-primary-foreground ring-2 ring-surface"><Bot className="size-2.5" /></span>}</span>
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
             <span className={cn("truncate text-sm", unread ? "font-[650]" : "font-medium")}>{c.name}</span>
@@ -194,7 +196,7 @@ function ConversationRow({ c, selected, onSelect }: { c: Conversation; selected:
             {last?.day === "Ontem" ? "Ontem" : last?.time}
           </span>
           {unread && (
-            <span aria-label={`${c.unread} não lidas`} className="tabular flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[11px] font-semibold text-primary-foreground">
+            <span aria-label={`${c.unread} não lidas`} className="bg-brand tabular flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[11px] font-semibold text-primary-foreground">
               {c.unread}
             </span>
           )}
@@ -209,7 +211,7 @@ function FilterSelect({ label, value, onChange, options }: { label: string; valu
     <div className="space-y-1">
       <span className="text-xs font-medium text-muted-foreground">{label}</span>
       <Select value={value} onValueChange={onChange}>
-        <SelectTrigger aria-label={label} className="h-9 w-full">
+        <SelectTrigger aria-label={label} className="h-9 w-full rounded-xl">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
